@@ -5,11 +5,13 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { z } from "zod";
+import cors from "cors";
 import { ContentModel, LinkModel, UserModel } from "./db.js";
 import { userMiddleware } from "./middleware.js";
 import { random } from "./utils.js";
 const app = express();
 app.use(express.json());
+app.use(cors());
 const PORT = 3000;
 const JWT_USER_SECRET = process.env.JWT_SECRET;
 app.post('/api/v1/signup', async (req, res) => {
