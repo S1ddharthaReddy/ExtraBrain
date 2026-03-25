@@ -3,21 +3,26 @@ import type { ReactElement } from "react"
 interface ButtonProps {
     variant: 'primary' | 'secondary',
     text: string,
-    startIcon: ReactElement
+    startIcon?: ReactElement,
+    onClick?: () => void;
+    fullWidth?: boolean,
+    loading?: boolean
 }
 
 // ReactElement -> means a react component
 
 const variantClasses = {
-    "primary": "bg-purple-600 text-white",
-    "secondary": "bg-purple-200 text-purple-600"
+    "primary": "bg-purple-600 text-white cursor-pointer",
+    "secondary": "bg-purple-200 text-purple-600 cursor-pointer"
 }
 
 const defaultStyles = 'px-4 py-2 rounded-md font-light flex items-center'
 
-export const Button = ({variant, text, startIcon}: ButtonProps) => {
+export const Button = ({variant, text, startIcon, onClick, fullWidth, loading}: ButtonProps) => {
 
-    return <button className={`${variantClasses[variant]} ${defaultStyles}`}>
+    return <button onClick={onClick} className={`${variantClasses[variant]} ${defaultStyles} 
+    ${fullWidth ? " w-full flex justify-center items-center": ""} 
+    ${loading ? "disabled" : ""} `}>
         <div className="pr-2">
             {startIcon}
         </div>
