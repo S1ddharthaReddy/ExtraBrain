@@ -95,10 +95,11 @@ app.post('/api/v1/signin', async (req, res) => {
 app.post('/api/v1/content', userMiddleware, async (req, res) => {
     const link = req.body.link
     const type = req.body.type
+    const title = req.body.title
 
      await ContentModel.create({
+        title,
         link,
-        // @ts-ignore
         type,
         // @ts-ignore
         userId: req.userId,
@@ -126,7 +127,7 @@ app.delete('/api/v1/content', userMiddleware, async (req, res) => {
     const contentId = req.body.contentId;
 
     await ContentModel.deleteMany({
-        contentId,
+        _id: contentId,
         // @ts-ignore
         userId: req.userId
     })
