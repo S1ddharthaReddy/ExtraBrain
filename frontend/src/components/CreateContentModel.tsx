@@ -4,32 +4,55 @@ import { Button } from "./Button";
 import { Input } from "./Input";
 import axios from "axios";
 import { BACKEND_URL } from "../config";
+import { useNavigate } from "react-router-dom";
 
-enum ContentType {
-    Youtube = "youtube",
-    Twitter = "twitter"
+const ContentType = {
+    Youtube: "youtube",
+    Twitter: "twitter"
+} as const;
+
+type ContentTypeValue = (typeof ContentType)[keyof typeof ContentType];
+type CreateContentModelProps = {
+    open: boolean;
+    onClose: () => void;
+    onCreated?: () => void;
 }
 
 // controlled component
-export const CreateContentModel = ({open, onClose}) => {
+export const CreateContentModel = ({open, onClose, onCreated}: CreateContentModelProps) => {
 
     const titleRef = useRef<HTMLInputElement>(null);
     const linkRef = useRef<HTMLInputElement>(null);
-    const [type, setType] = useState(ContentType.Youtube);
+    const [type, setType] = useState<ContentTypeValue>(ContentType.Youtube);
+    const [loading, setLoading] = useState(false);
+    const navigate = useNavigate();
 
     async function addContent() {
         const title = titleRef.current?.value;
         const link = linkRef.current?.value;
 
-        await axios.post(`${BACKEND_URL}/api/v1/content`, {
-            link,
-            title,
-            type
-        }, {
-            headers: {
-                "Authorization": localStorage.getItem("token")
+        try {
+            setLoading(true);
+            await axios.post(`${BACKEND_URL}/api/v1/content`, {
+                link,
+                title,
+                type
+            }, {
+                headers: {
+                    "Authorization": localStorage.getItem("token")
+                }
+            });
+            onCreated?.();
+            onClose();
+        } catch (err: any) {
+            if (err?.response?.status === 403) {
+                navigate("/signin");
+                return;
             }
-        })
+            console.error("Failed to add content:", err);
+        } finally {
+            setLoading(false);
+        }
     }
 
     return <div>
@@ -60,7 +83,7 @@ export const CreateContentModel = ({open, onClose}) => {
                         
                     </div>
                     <div className="flex justify-center m-2">
-                        <Button onClick={addContent} variant="primary" text="Submit" />
+                        <Button onClick={addContent} variant="primary" text="Submit" loading={loading} />
                     </div>
                     
                 </span>

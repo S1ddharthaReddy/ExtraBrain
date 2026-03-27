@@ -85,7 +85,7 @@ app.post('/api/v1/signin', async (req, res) => {
         })
     }
     else {
-        return res.json({
+        return res.status(403).json({
             message: 'Incorrect credentials'
         })
     }
